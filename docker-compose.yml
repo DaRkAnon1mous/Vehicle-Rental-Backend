@@ -1,0 +1,135 @@
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: Shrey@123
+      MYSQL_DATABASE: vehicle_rental_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - vehicle-net
+
+  discovery-server:
+    image: openjdk:17-jdk
+    container_name: discovery-server
+    build:
+      context: ./discovery-server
+      dockerfile: Dockerfile
+    ports:
+      - "8761:8761"
+    networks:
+      - vehicle-net
+
+  config-server:
+    image: openjdk:17-jdk
+    container_name: config-server
+    build:
+      context: ./config-server
+      dockerfile: Dockerfile
+    ports:
+      - "8888:8888"
+    networks:
+      - vehicle-net
+
+  user-service:
+    image: openjdk:17-jdk
+    container_name: user-service
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql-db
+      - discovery-server
+      - config-server
+    networks:
+      - vehicle-net
+
+  vehicle-service:
+    image: openjdk:17-jdk
+    container_name: vehicle-service
+    build:
+      context: ./vehicle-service
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql-db
+      - discovery-server
+      - config-server
+    networks:
+      - vehicle-net
+
+  rental-service:
+    image: openjdk:17-jdk
+    container_name: rental-service
+    build:
+      context: ./rental-service
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql-db
+      - discovery-server
+      - config-server
+    networks:
+      - vehicle-net
+
+  booking-service:
+    image: openjdk:17-jdk
+    container_name: booking-service
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mysql-db
+      - discovery-server
+      - config-server
+    networks:
+      - vehicle-net
+
+  payment-service:
+    image: openjdk:17-jdk
+    container_name: payment-service
+    build:
+      context: ./payment-service
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8085"
+    depends_on:
+      - mysql-db
+      - discovery-server
+      - config-server
+    networks:
+      - vehicle-net
+
+  api-gateway:
+    image: openjdk:17-jdk
+    container_name: api-gateway
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - discovery-server
+      - user-service
+      - vehicle-service
+      - rental-service
+      - booking-service
+      - payment-service
+    networks:
+      - vehicle-net
+
+volumes:
+  mysql-data:
+
+networks:
+  vehicle-net:
